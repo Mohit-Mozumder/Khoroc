@@ -1,0 +1,8 @@
+{
+  "appId": "com.mashpy.khoroch",
+  "appName": "খরচের খাতা",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
