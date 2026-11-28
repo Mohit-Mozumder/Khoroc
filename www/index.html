@@ -173,6 +173,12 @@ body.kb .savebar{bottom:var(--kb)}
 .x{width:30px;height:30px;flex:0 0 auto;border:0;background:transparent;color:var(--text-3);
   font-size:18px;border-radius:8px;cursor:pointer}
 .x:active{background:var(--surface-2)}
+.x.ed{font-size:15px}
+.item[data-edit]{cursor:pointer}
+.editbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:10px 12px;border-radius:13px;
+  font-size:13.5px;font-weight:600;color:var(--accent);background:var(--surface-2);
+  background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.editbar .chip{margin-left:auto;height:32px}
 .item.cf{background:var(--surface-2);border-radius:10px;padding-left:10px;padding-right:8px;gap:6px}
 .daygrp{margin-top:22px}
 .dayhd{display:flex;align-items:baseline;gap:8px;padding:0 4px 6px;border-bottom:1px solid var(--line)}
@@ -303,7 +309,8 @@ const T = {
     switchLang: "EN",
     thousand: "হা", totalSpent: "মোট খরচ", category: "ক্যাটাগরি",
     today: "আজ", yesterday: "গতকাল", newCat: "নতুন", notePh: "নোট (ইচ্ছা হলে) — যেমন: দুপুরের খাবার",
-    save: "সেভ করুন", saved: "সেভ হয়েছে", badCalc: "হিসাবটা বোঝা গেল না", needAmt: "টাকার পরিমাণ লিখুন",
+    save: "সেভ করুন", saved: "সেভ হয়েছে", update: "আপডেট করুন", updated: "আপডেট হয়েছে",
+    editing: "✎ খরচ এডিট করছেন", cancel: "বাতিল", badCalc: "হিসাবটা বোঝা গেল না", needAmt: "টাকার পরিমাণ লিখুন",
     recent: "সর্বশেষ যোগ করা", recentSub: n => `শেষ ${N(n)} টি এন্ট্রি`,
     firstEmpty: "প্রথম খরচটা লিখে ফেলুন — উপরে টাকার ঘরে।",
     filter: "ক্যাটাগরি ফিল্টার", all: "সব", noExpMonth: "এই মাসে কোনো খরচ নেই।",
@@ -346,7 +353,8 @@ const T = {
     switchLang: "বাং",
     thousand: "k", totalSpent: "Total spent", category: "Category",
     today: "Today", yesterday: "Yesterday", newCat: "New", notePh: "Note (optional) — e.g. lunch",
-    save: "Save", saved: "Saved", badCalc: "Couldn't read that amount", needAmt: "Enter an amount",
+    save: "Save", saved: "Saved", update: "Update", updated: "Updated",
+    editing: "✎ Editing an expense", cancel: "Cancel", badCalc: "Couldn't read that amount", needAmt: "Enter an amount",
     recent: "Recently added", recentSub: n => `Last ${n} entries`,
     firstEmpty: "Add your first expense — type the amount above.",
     filter: "Filter by category", all: "All", noExpMonth: "No expenses this month.",
@@ -387,6 +395,7 @@ let tab = "add";
 let month = ym(new Date());
 let listFilter = "";
 const draft = { cat: "c1", date: iso(new Date()) };
+let editingId = null; // id of the expense being edited, or null when adding
 const newCat = { icon: "🏷️", slot: 1 };
 let canStore = true;
 
@@ -552,6 +561,7 @@ function viewAdd() {
 
   return weekCard() + `
   <section class="card">
+    ${editingId ? `<div class="editbar">${t.editing}<button type="button" class="chip" data-cancel>${t.cancel}</button></div>` : ""}
     <div class="datebar">
       <label class="datebtn" id="dtBtn">📅 <span id="dtLabel"></span>
         <input type="date" id="dt" value="${draft.date}">
@@ -584,10 +594,11 @@ function itemRow(e, showDate) {
   const c = cat(e.cat);
   const sub = [e.note ? esc(e.note) : "", showDate ? fmtDate(e.date) : ""].filter(Boolean).join(" · ");
   return `
-  <div class="item">
+  <div class="item" data-edit="${e.id}">
     <span class="ico" style="--c:${col(c.slot)}">${c.icon || "🏷️"}</span>
     <div class="mid"><div class="nm">${esc(catName(c))}</div>${sub ? `<div class="nt">${sub}</div>` : ""}</div>
     <div class="am">${money(e.amount)}</div>
+    <button class="x ed" data-edit="${e.id}" aria-label="edit">✎</button>
     <button class="x" data-del="${e.id}" aria-label="delete">×</button>
   </div>`;
 }
@@ -777,7 +788,7 @@ function render(opts = {}) {
   const adding = tab === "add";
   document.body.classList.toggle("adding", adding);
   $("savebar").classList.toggle("hid", !adding);
-  $("saveTxt").textContent = t.save;
+  $("saveTxt").textContent = editingId ? t.update : t.save;
 
   if (adding) {
     if (keep) { $("amt").value = keep.a; $("nt").value = keep.n; }
@@ -790,6 +801,7 @@ function render(opts = {}) {
 }
 
 function go(next) {
+  if (next !== "add") editingId = null;
   tab = next;
   listFilter = "";
   render();
@@ -851,15 +863,43 @@ function addExpense() {
   if (amount < 0) { toast(t.needAmt); a.focus(); return; }
 
   const date = draft.date || today();
-  S.exps.push({ id: uid(), amount, date, cat: draft.cat, note: $("nt").value.trim(), ts: Date.now() });
+  const note = $("nt").value.trim();
+  const existing = editingId && S.exps.find(e => e.id === editingId);
+  if (existing) {
+    Object.assign(existing, { amount, date, cat: draft.cat, note });
+  } else {
+    S.exps.push({ id: uid(), amount, date, cat: draft.cat, note, ts: Date.now() });
+  }
+  editingId = null;
   month = date.slice(0, 7);
   save();
   render({ reset: true });
-  toast(t.saved + " · " + money(amount));
+  toast((existing ? t.updated : t.saved) + " · " + money(amount));
+}
+
+function startEdit(id) {
+  const exp = S.exps.find(e => e.id === id);
+  if (!exp) return;
+  editingId = id;
+  draft.cat = exp.cat;
+  draft.date = exp.date;
+  tab = "add";
+  render({ reset: true });
+  $("amt").value = String(exp.amount);
+  $("nt").value = exp.note || "";
+  updatePreview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function cancelEdit() {
+  editingId = null;
+  draft.date = today();
+  render({ reset: true });
 }
 
 function askDelete(btn) {
   const row = btn.closest(".item");
+  row.removeAttribute("data-edit");
   row.classList.add("cf");
   row.innerHTML = `<div class="mid"><div class="nm">${t.deleteQ}</div></div>
     <button class="btn sm danger" data-yes="${btn.dataset.del}">${t.yes}</button>
@@ -867,6 +907,7 @@ function askDelete(btn) {
 }
 
 function removeExpense(id) {
+  if (editingId === id) editingId = null;
   S.exps = S.exps.filter(e => e.id !== id);
   save();
   render();
@@ -988,7 +1029,7 @@ const view = $("view");
 
 view.addEventListener("click", e => {
   if (e.target.id === "dt") { try { e.target.showPicker(); } catch (_) {} return; }
-  const el = e.target.closest("button");
+  const el = e.target.closest("button,[data-edit]");
   if (!el) return;
   const d = el.dataset;
   if (d.cat) pickCat(d.cat);
@@ -997,6 +1038,8 @@ view.addEventListener("click", e => {
   else if (d.goto) go(d.goto);
   else if ("filter" in d) { listFilter = d.filter; render(); }
   else if (d.del) askDelete(el);
+  else if (d.edit) startEdit(d.edit);
+  else if ("cancel" in d) cancelEdit();
   else if (d.yes) removeExpense(d.yes);
   else if (d.no) render();
   else if (d.em) pickEmoji(el);
