@@ -187,6 +187,25 @@ body.kb .savebar{bottom:var(--kb)}
 .empty{text-align:center;padding:34px 16px;color:var(--text-3);font-size:14px}
 .empty .ic{font-size:30px;display:block;margin-bottom:8px;opacity:.7}
 
+/* ---------- date range + summary ---------- */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--surface-2);border-radius:14px}
+.seg button{height:36px;border:0;border-radius:10px;background:transparent;color:var(--text-2);font-size:13px;
+  cursor:pointer;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed=true]{background:var(--surface-1);color:var(--text-1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.range .datebtn{gap:6px}
+.range .datebtn small{font-size:11px;font-weight:500;color:var(--text-3)}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:14px -18px 0;padding:0 18px 2px;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chips.scroll .chip{flex:0 0 auto}
+.sum{background:var(--surface-1);background:color-mix(in srgb,var(--c,var(--accent)) 8%,var(--surface-1));
+  border-color:var(--line);border-color:color-mix(in srgb,var(--c,var(--accent)) 28%,var(--line))}
+.sumrow{display:flex;align-items:center;gap:14px}
+.sumrow .ico{width:50px;height:50px;font-size:25px;border-radius:15px}
+.sumlbl{font-size:12.5px;color:var(--text-2)}
+.sumv{font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sumn{font-size:12.5px;color:var(--text-3);margin-top:2px}
+
 /* ---------- report ---------- */
 .hero{text-align:center;padding:6px 0 2px}
 .hero .big{font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
@@ -313,16 +332,16 @@ const T = {
     editing: "✎ খরচ এডিট করছেন", cancel: "বাতিল", badCalc: "হিসাবটা বোঝা গেল না", needAmt: "টাকার পরিমাণ লিখুন",
     recent: "সর্বশেষ যোগ করা", recentSub: n => `শেষ ${N(n)} টি এন্ট্রি`,
     firstEmpty: "প্রথম খরচটা লিখে ফেলুন — উপরে টাকার ঘরে।",
-    filter: "ক্যাটাগরি ফিল্টার", all: "সব", noExpMonth: "এই মাসে কোনো খরচ নেই।",
+    all: "সব", noExp: "এই সময়ে কোনো খরচ নেই।",
+    last7: "শেষ ৭ দিন", last7Short: "৭ দিন", custom: "📅 কাস্টম", from: "থেকে", to: "পর্যন্ত",
+    shareOf: p => `সব খরচের ${p}%`, byMonth: "মাস অনুযায়ী খরচ", tapBar: "বারে চাপ দিলে পরিমাণ দেখাবে",
     deleteQ: "মুছে ফেলবেন?", yes: "হ্যাঁ", no: "না", expDeleted: "খরচ মুছে ফেলা হয়েছে", unknown: "অজানা",
     reportEmpty: "রিপোর্ট দেখাতে আগে কিছু খরচ যোগ করুন।",
     totalCap: m => `${m} মাসের মোট খরচ`,
-    dailyAvg: "দৈনিক গড় (সারা মাস)", activeDays: "যেদিন খরচ হয়েছে", days: "দিন",
+    dailyAvg: "দৈনিক গড়", activeDays: "যেদিন খরচ হয়েছে", days: "দিন",
     topDay: "সবচেয়ে বেশি খরচের দিন", topCat: "সবচেয়ে বড় খাত",
     byCat: "কোন খাতে কত খরচ", hiToLo: "বেশি থেকে কম", byDay: "দিন অনুযায়ী খরচ",
-    byDaySub: (m, nd) => `${m} মাসের ১–${N(nd)} তারিখ · বারে চাপ দিলে পরিমাণ দেখাবে`,
-    maxNote: x => `সবচেয়ে উঁচু বারটি মাসের সবচেয়ে বেশি খরচের দিন (${x})।`,
-    byWd: "সপ্তাহের কোন দিনে বেশি", byWdSub: "এই মাসের মোট, বার অনুযায়ী",
+    maxNote: x => `সবচেয়ে বেশি: ${x}`,
     last6: "গত ৬ মাসের তুলনা", last6Sub: "মাসভিত্তিক মোট খরচ", thisMonth: "এই মাস",
     newCatTitle: "নতুন ক্যাটাগরি যোগ করুন", newCatSub: "নাম লিখে আইকন ও রং বেছে নিন",
     namePh: "যেমন: শিক্ষা", icon: "আইকন", color: "রং", add: "যোগ করুন",
@@ -357,16 +376,16 @@ const T = {
     editing: "✎ Editing an expense", cancel: "Cancel", badCalc: "Couldn't read that amount", needAmt: "Enter an amount",
     recent: "Recently added", recentSub: n => `Last ${n} entries`,
     firstEmpty: "Add your first expense — type the amount above.",
-    filter: "Filter by category", all: "All", noExpMonth: "No expenses this month.",
+    all: "All", noExp: "No expenses in this period.",
+    last7: "Last 7 days", last7Short: "7 days", custom: "📅 Custom", from: "From", to: "To",
+    shareOf: p => `${p}% of all spending`, byMonth: "Spending by month", tapBar: "Tap a bar to see the amount",
     deleteQ: "Delete?", yes: "Yes", no: "No", expDeleted: "Expense deleted", unknown: "Unknown",
     reportEmpty: "Add some expenses to see the report.",
     totalCap: m => `Total spent in ${m}`,
-    dailyAvg: "Daily average (whole month)", activeDays: "Days with spending", days: "days",
+    dailyAvg: "Daily average", activeDays: "Days with spending", days: "days",
     topDay: "Biggest day", topCat: "Top category",
     byCat: "Spending by category", hiToLo: "Highest first", byDay: "Spending by day",
-    byDaySub: (m, nd) => `${m} 1–${nd} · tap a bar to see the amount`,
-    maxNote: x => `The tallest bar is the month's biggest day (${x}).`,
-    byWd: "Spending by weekday", byWdSub: "This month's total per weekday",
+    maxNote: x => `Highest: ${x}`,
     last6: "Last 6 months", last6Sub: "Monthly totals", thisMonth: "this month",
     newCatTitle: "Add a new category", newCatSub: "Type a name, pick an icon and a color",
     namePh: "e.g. Education", icon: "Icon", color: "Color", add: "Add",
@@ -394,6 +413,8 @@ let S = freshState();
 let tab = "add";
 let month = ym(new Date());
 let listFilter = "";
+// date range for List and Report: "month" (header month), "week", "today" or "custom"
+const period = { mode: "month", from: "", to: "" };
 const draft = { cat: "c1", date: iso(new Date()) };
 let editingId = null; // id of the expense being edited, or null when adding
 const newCat = { icon: "🏷️", slot: 1 };
@@ -603,19 +624,88 @@ function itemRow(e, showDate) {
   </div>`;
 }
 
-function viewList() {
-  const all = monthExps(month);
-  const list = listFilter ? all.filter(e => e.cat === listFilter) : all;
-  const used = S.cats.filter(c => all.some(e => e.cat === c.id));
-  const head = `
-  <section class="card"><label class="fl" style="margin-top:0">${t.filter}</label>
-    <div class="chips">
-      <button type="button" class="chip" data-filter="" aria-pressed="${!listFilter}">${t.all}</button>
-      ${used.map(c => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="${listFilter === c.id}">
-        <span class="e">${c.icon || "🏷️"}</span>${esc(catName(c))}</button>`).join("")}
+/* ---------- date range (shared by List and Report) ---------- */
+const PERIODS = ["month", "week", "today", "custom"];
+
+function periodRange() {
+  const now = today();
+  if (period.mode === "today") return { from: now, to: now };
+  if (period.mode === "week") return { from: shiftDay(now, -6), to: now };
+  if (period.mode === "custom") return { from: period.from, to: period.to };
+  return { from: `${month}-01`, to: `${month}-${String(daysIn(month)).padStart(2, "0")}` };
+}
+function rangeExps() {
+  const { from, to } = periodRange();
+  return S.exps.filter(e => e.date >= from && e.date <= to);
+}
+function shortDate(s) { const [, m, d] = s.split("-").map(Number); return N(d) + " " + t.mshort[m - 1]; }
+function daysBetween(from, to) {
+  return Math.round((new Date(to + "T00:00:00") - new Date(from + "T00:00:00")) / 864e5) + 1;
+}
+function periodLabel() {
+  if (period.mode === "today") return t.today;
+  if (period.mode === "week") return t.last7;
+  if (period.mode === "custom") { const r = periodRange(); return `${shortDate(r.from)} – ${shortDate(r.to)}`; }
+  return monthName(month) + " " + N(month.slice(0, 4));
+}
+function setPeriod(mode) {
+  if (mode === "custom" && period.mode !== "custom") Object.assign(period, periodRange()); // start from what's shown now
+  period.mode = mode;
+  render();
+}
+function setRangeDate(which, value) {
+  period[which] = value || today();
+  if (period.from > period.to) [period.from, period.to] = [period.to, period.from];
+  render();
+}
+
+function periodPicker() {
+  const labels = { month: monthName(month), week: t.last7Short, today: t.today, custom: t.custom };
+  const { from, to } = periodRange();
+  return `
+    <div class="seg">${PERIODS.map(p =>
+      `<button type="button" data-period="${p}" aria-pressed="${period.mode === p}">${labels[p]}</button>`).join("")}</div>
+    ${period.mode !== "custom" ? "" : `
+    <div class="range">
+      <label class="datebtn"><small>${t.from}</small><span>${shortDate(from)}</span><input type="date" id="fromDt" value="${from}"></label>
+      <label class="datebtn"><small>${t.to}</small><span>${shortDate(to)}</span><input type="date" id="toDt" value="${to}"></label>
+    </div>`}`;
+}
+
+/* ---------- list ---------- */
+function summaryCard(list, inRange) {
+  const c = listFilter ? cat(listFilter) : null;
+  const total = sum(list);
+  const all = sum(inRange);
+  const share = c && all ? ` · ${t.shareOf(N(Math.round(total / all * 100)))}` : "";
+  return `
+  <section class="card sum"${c ? ` style="--c:${col(c.slot)}"` : ""}>
+    <div class="sumrow">
+      ${c ? `<span class="ico" style="--c:${col(c.slot)}">${c.icon || "🏷️"}</span>` : ""}
+      <div>
+        <div class="sumlbl">${c ? esc(catName(c)) + " · " : t.totalSpent + " · "}${periodLabel()}</div>
+        <div class="sumv">${money(total)}</div>
+        <div class="sumn">${t.nExp(list.length)}${share}</div>
+      </div>
     </div>
   </section>`;
-  if (!list.length) return head + empty("☰", t.noExpMonth);
+}
+
+function viewList() {
+  const inRange = rangeExps();
+  const list = listFilter ? inRange.filter(e => e.cat === listFilter) : inRange;
+  const cats = S.cats.filter(c => c.id === listFilter || inRange.some(e => e.cat === c.id));
+
+  const head = `
+  <section class="card">
+    ${periodPicker()}
+    <div class="chips scroll">
+      <button type="button" class="chip" data-filter="" aria-pressed="${!listFilter}">${t.all}</button>
+      ${cats.map(c => `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="${listFilter === c.id}">
+        <span class="e">${c.icon || "🏷️"}</span>${esc(catName(c))}</button>`).join("")}
+    </div>
+  </section>` + summaryCard(list, inRange);
+  if (!list.length) return head + empty("☰", t.noExp);
 
   const byDay = {};
   list.forEach(e => (byDay[e.date] = byDay[e.date] || []).push(e));
@@ -627,10 +717,15 @@ function viewList() {
   }).join("");
 }
 
+/* ---------- report ---------- */
 function viewReport() {
-  const m = monthExps(month);
-  if (!m.length) return empty("▥", t.reportEmpty);
-  const total = sum(m), nd = daysIn(month), mn = monthName(month);
+  const head = `<section class="card">${periodPicker()}</section>`;
+  const m = rangeExps();
+  if (!m.length) return head + empty("▥", t.noExp);
+
+  const { from, to } = periodRange();
+  const total = sum(m);
+  const nDays = daysBetween(from, to);
 
   const perDay = {};
   m.forEach(e => perDay[e.date] = (perDay[e.date] || 0) + e.amount);
@@ -641,29 +736,17 @@ function viewReport() {
     .filter(o => o.v > 0).sort((a, b) => b.v - a.v);
   const top = perCat[0];
 
-  const wd = [0, 0, 0, 0, 0, 0, 0];
-  m.forEach(e => wd[new Date(e.date + "T00:00:00").getDay()] += e.amount);
-  const wdMax = Math.max(...wd);
-
-  const [hy, hm] = month.split("-").map(Number);
-  const hist = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(hy, hm - 1 - i, 1), k = ym(d);
-    hist.push({ k, label: t.mshort[d.getMonth()], v: sum(monthExps(k)) });
-  }
-  const hMax = Math.max(...hist.map(h => h.v), 1);
-
   const barLine = (label, value, width, color, opacity = 1, extra = "") => `
     <div class="cbar"><div class="top"><div class="nm">${label}</div>
       <div class="vl">${value}${extra}</div></div>
       <div class="track"><div class="fill" style="width:${width}%;background:${color};opacity:${opacity}"></div></div></div>`;
 
-  return `
+  let out = head + `
   <section class="card"><div class="hero"><div class="big">${money(total)}</div>
-    <div class="cap">${t.totalCap(mn)}</div>
+    <div class="cap">${t.totalSpent} · ${periodLabel()}</div>
   </div></section>
   <div class="stats">
-    <div class="stat"><div class="k">${t.dailyAvg}</div><div class="v">${money(total / nd)}</div></div>
+    <div class="stat"><div class="k">${t.dailyAvg}</div><div class="v">${money(total / nDays)}</div></div>
     <div class="stat"><div class="k">${t.activeDays}</div><div class="v">${N(dayKeys.length)} <small>${t.days}</small></div></div>
     <div class="stat"><div class="k">${t.topDay}</div><div class="v">${fmtDate(topDay)}<small> · ${money(perDay[topDay])}</small></div></div>
     <div class="stat"><div class="k">${t.topCat}</div><div class="v" style="font-size:15px">${top
@@ -675,47 +758,74 @@ function viewReport() {
       `<span class="ico sm" style="--c:${col(o.c.slot)}">${o.c.icon || "🏷️"}</span><span>${esc(catName(o.c))}</span>`,
       money(o.v), Math.max(o.v / perCat[0].v * 100, 1.5), col(o.c.slot), 1,
       ` <span class="pc">${N(Math.round(o.v / total * 100))}%</span>`)).join("")}
-  </section>
-
-  <section class="card"><h3>${t.byDay}</h3><p class="sub">${t.byDaySub(mn, nd)}</p>
-    <div class="chartbox" id="dayBox"></div></section>
-
-  <section class="card"><h3>${t.byWd}</h3><p class="sub">${t.byWdSub}</p>
-    ${t.wd.map((name, i) => barLine(`<span>${name}</span>`, money(wd[i]),
-      Math.max(wdMax ? wd[i] / wdMax * 100 : 0, 0.8), "var(--series-1)", wd[i] === wdMax ? 1 : .55)).join("")}
-  </section>
-
-  <section class="card"><h3>${t.last6}</h3><p class="sub">${t.last6Sub}</p>
-    ${hist.map(h => barLine(`<span>${h.label} ${N(h.k.slice(2, 4))}${h.k === month ? " · " + t.thisMonth : ""}</span>`,
-      money(h.v), Math.max(h.v / hMax * 100, 0.8), "var(--series-1)", h.k === month ? 1 : .5)).join("")}
   </section>`;
+
+  if (nDays > 1) {
+    out += `<section class="card"><h3>${nDays > 62 ? t.byMonth : t.byDay}</h3><p class="sub">${t.tapBar}</p>
+      <div class="chartbox" id="dayBox"></div></section>`;
+  }
+
+  if (period.mode === "month") {
+    const [hy, hm] = month.split("-").map(Number);
+    const hist = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(hy, hm - 1 - i, 1), k = ym(d);
+      hist.push({ k, label: t.mshort[d.getMonth()], v: sum(monthExps(k)) });
+    }
+    const hMax = Math.max(...hist.map(h => h.v), 1);
+    out += `<section class="card"><h3>${t.last6}</h3><p class="sub">${t.last6Sub}</p>
+      ${hist.map(h => barLine(`<span>${h.label} ${N(h.k.slice(2, 4))}${h.k === month ? " · " + t.thisMonth : ""}</span>`,
+        money(h.v), Math.max(h.v / hMax * 100, 0.8), "var(--series-1)", h.k === month ? 1 : .5)).join("")}
+    </section>`;
+  }
+  return out;
+}
+
+// One bar per day; ranges longer than ~2 months get one bar per month
+function chartBuckets() {
+  const { from, to } = periodRange();
+  const exps = rangeExps();
+  const nDays = daysBetween(from, to);
+  if (nDays <= 62) {
+    return Array.from({ length: nDays }, (_, i) => {
+      const d = shiftDay(from, i);
+      return { label: N(+d.slice(8)), tip: fmtDate(d), v: sum(exps.filter(e => e.date === d)) };
+    });
+  }
+  const buckets = [];
+  let [y, mo] = from.slice(0, 7).split("-").map(Number);
+  while (ym(new Date(y, mo - 1, 1)) <= to.slice(0, 7)) {
+    const key = ym(new Date(y, mo - 1, 1));
+    buckets.push({ label: t.mshort[mo - 1], tip: monthName(key) + " " + N(y), v: sum(exps.filter(e => e.date.startsWith(key))) });
+    mo++;
+    if (mo > 12) { mo = 1; y++; }
+  }
+  return buckets;
 }
 
 function drawChart() {
   const box = $("dayBox");
   if (!box) return;
-  const m = monthExps(month), nd = daysIn(month);
-  const vals = Array.from({ length: nd }, (_, i) => {
-    const key = `${month}-${String(i + 1).padStart(2, "0")}`;
-    return sum(m.filter(e => e.date === key));
-  });
-  const max = Math.max(...vals, 1);
+  const buckets = chartBuckets();
+  const n = buckets.length;
+  const max = Math.max(...buckets.map(b => b.v), 1);
   const W = 320, H = 150, PB = 18, PT = 6, plotH = H - PB - PT;
-  const bw = W / nd, gap = Math.min(2, bw * 0.22), iw = Math.max(bw - gap, 1.5);
+  const bw = W / n, gap = Math.min(2, bw * 0.22), iw = Math.max(bw - gap, 1.5);
+  const labelStep = Math.max(1, Math.ceil(n / 7));
 
   let grid = "", bars = "", labels = "";
   [0.5, 1].forEach(f => {
     const y = (PT + plotH - plotH * f).toFixed(1);
     grid += `<line class="gl" x1="0" y1="${y}" x2="${W}" y2="${y}" opacity="${f === 1 ? .9 : .5}"/>`;
   });
-  vals.forEach((v, i) => {
-    const h = v ? Math.max(plotH * v / max, 2.5) : 0;
+  buckets.forEach((b, i) => {
+    const h = b.v ? Math.max(plotH * b.v / max, 2.5) : 0;
     const x = i * bw + gap / 2, y = PT + plotH - h;
-    if (h) bars += `<path d="${barPath(x, y, iw, h, Math.min(2.5, iw / 2))}" style="fill:var(--series-1)" opacity="${v === max ? 1 : .72}"/>`;
+    if (h) bars += `<path d="${barPath(x, y, iw, h, Math.min(2.5, iw / 2))}" style="fill:var(--series-1)" opacity="${b.v === max ? 1 : .72}"/>`;
     bars += `<rect x="${x.toFixed(2)}" y="${PT}" width="${iw.toFixed(2)}" height="${plotH}" fill="transparent"
-      data-d="${i + 1}" data-v="${v}" data-h="${h / plotH}" style="cursor:pointer"/>`;
-    if (i === 0 || (i + 1) % 5 === 0) {
-      labels += `<text class="ax" x="${(x + iw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${N(i + 1)}</text>`;
+      data-i="${i}" data-h="${h / plotH}" style="cursor:pointer"/>`;
+    if (i % labelStep === 0) {
+      labels += `<text class="ax" x="${(x + iw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${b.label}</text>`;
     }
   });
 
@@ -724,11 +834,12 @@ function drawChart() {
 
   const svg = box.querySelector("svg"), tip = $("tip");
   const show = ev => {
-    const r = ev.target.closest("[data-d]");
+    const r = ev.target.closest("[data-i]");
     if (!r) { tip.style.opacity = 0; return; }
+    const b = buckets[+r.dataset.i];
     const bx = box.getBoundingClientRect(), br = r.getBoundingClientRect();
-    tip.innerHTML = `${N(r.dataset.d)} ${monthName(month)} · <b>${money(+r.dataset.v)}</b>`;
-    tip.style.left = `${br.left - bx.left + br.width / 2}px`;
+    tip.innerHTML = `${b.tip} · <b>${money(b.v)}</b>`;
+    tip.style.left = `${Math.min(Math.max(br.left - bx.left + br.width / 2, 60), bx.width - 60)}px`;
     tip.style.top = `${br.top - bx.top + br.height * (1 - +r.dataset.h) - 6}px`;
     tip.style.opacity = 1;
   };
@@ -1028,7 +1139,7 @@ function applyBackup(text) {
 const view = $("view");
 
 view.addEventListener("click", e => {
-  if (e.target.id === "dt") { try { e.target.showPicker(); } catch (_) {} return; }
+  if (e.target.type === "date") { try { e.target.showPicker(); } catch (_) {} return; }
   const el = e.target.closest("button,[data-edit]");
   if (!el) return;
   const d = el.dataset;
@@ -1037,6 +1148,7 @@ view.addEventListener("click", e => {
   else if (d.op) insOp(d.op);
   else if (d.goto) go(d.goto);
   else if ("filter" in d) { listFilter = d.filter; render(); }
+  else if (d.period) setPeriod(d.period);
   else if (d.del) askDelete(el);
   else if (d.edit) startEdit(d.edit);
   else if ("cancel" in d) cancelEdit();
@@ -1051,7 +1163,11 @@ view.addEventListener("click", e => {
 // calculator keys shouldn't steal focus from the amount box (keeps the keyboard open)
 view.addEventListener("mousedown", e => { if (e.target.closest("[data-op]")) e.preventDefault(); });
 view.addEventListener("input", e => { if (e.target.id === "amt") updatePreview(); });
-view.addEventListener("change", e => { if (e.target.id === "dt") setDate(e.target.value || today()); });
+view.addEventListener("change", e => {
+  if (e.target.id === "dt") setDate(e.target.value || today());
+  if (e.target.id === "fromDt") setRangeDate("from", e.target.value);
+  if (e.target.id === "toDt") setRangeDate("to", e.target.value);
+});
 view.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   if (e.target.id === "amt" || e.target.id === "nt") { e.preventDefault(); addExpense(); }
@@ -1066,8 +1182,14 @@ $("navInner").addEventListener("click", e => {
   if (b) go(b.dataset.tab);
 });
 
-$("prevM").onclick = () => { const [y, m] = month.split("-").map(Number); month = ym(new Date(y, m - 2, 1)); render(); };
-$("nextM").onclick = () => { const [y, m] = month.split("-").map(Number); month = ym(new Date(y, m, 1)); render(); };
+function shiftMonth(n) {
+  const [y, m] = month.split("-").map(Number);
+  month = ym(new Date(y, m - 1 + n, 1));
+  period.mode = "month";
+  render();
+}
+$("prevM").onclick = () => shiftMonth(-1);
+$("nextM").onclick = () => shiftMonth(1);
 
 $("langBtn").onclick = () => {
   lang = lang === "bn" ? "en" : "bn";
