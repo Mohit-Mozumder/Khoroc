@@ -97,7 +97,14 @@ header .wrap.hrow{padding-bottom:0}
 .dv.zero{color:var(--text-3);font-weight:500}
 .dd{font-size:11px;color:var(--text-3);white-space:nowrap}
 .dcol.today{background:var(--accent)}
-.dcol.today .dv,.dcol.today .dd{color:#fff}
+.dcol.today .dv,.dcol.today .dd,.dcol.today .dw{color:#fff}
+.dw{font-size:11.5px;font-weight:600;color:var(--text-2);white-space:nowrap}
+.dcol.future{opacity:.45}
+.wsep{border-top:1px solid var(--line);margin:16px 0 14px}
+.wsub{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.wsub .wl{font-size:13.5px;font-weight:600;color:var(--text-2)}
+.wsub .wl small{font-weight:400;color:var(--text-3);margin-left:4px}
+.wsub .wv{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 
 /* ---------- add form ---------- */
 .datebar{display:flex;gap:8px;align-items:center}
@@ -179,6 +186,33 @@ body.kb .savebar{bottom:var(--kb)}
   font-size:13.5px;font-weight:600;color:var(--accent);background:var(--surface-2);
   background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .editbar .chip{margin-left:auto;height:32px}
+.newsrc{display:flex;gap:8px;margin-top:10px}
+.newsrc input{flex:1}
+.newsrc .btn{flex:0 0 auto}
+.income .wtotal{color:var(--ok)}
+.incform .chip[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.mrow{cursor:pointer;border-radius:10px}
+.pos{color:var(--ok)}
+.neg{color:var(--danger)}
+.invhead{display:flex;align-items:center;gap:12px}
+.invhead .mid{flex:1;min-width:0}
+.invhead .nm{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invhead .nt{font-size:12px;color:var(--text-3)}
+.invnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.invnums>div{background:var(--surface-2);border-radius:13px;padding:10px 12px}
+.invnums .k{font-size:11.5px;color:var(--text-3)}
+.invnums .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.invnums .v small{font-size:12px;font-weight:500}
+.prow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);
+  background:transparent;color:var(--text-1);font-size:14.5px;text-align:left;cursor:pointer}
+.prow:active{background:var(--surface-2)}
+.prow b{margin-left:auto;font-variant-numeric:tabular-nums}
+.prow b.zero{color:var(--text-3);font-weight:500}
+.prow .pe{color:var(--text-3);font-size:13px}
+.more{display:block;width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--accent);
+  font-size:13.5px;font-weight:600;cursor:pointer}
+#dlgBody input.t{margin-bottom:2px}
+.mrow:active{background:var(--surface-2)}
 .item.cf{background:var(--surface-2);border-radius:10px;padding-left:10px;padding-right:8px;gap:6px}
 .daygrp{margin-top:22px}
 .dayhd{display:flex;align-items:baseline;gap:8px;padding:0 4px 6px;border-bottom:1px solid var(--line)}
@@ -247,7 +281,7 @@ svg.ch .ax{fill:var(--text-3);font-size:9.5px;font-family:'Hind Siliguri',sans-s
 /* ---------- nav, toast, dialog ---------- */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface-1);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav .inner{max-width:480px;height:var(--navh);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav .inner{max-width:480px;height:var(--navh);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{border:0;background:transparent;color:var(--text-3);font-size:11.5px;
   cursor:pointer;display:grid;gap:2px;justify-items:center;align-content:center}
 nav button b{font-size:19px;font-weight:400;line-height:1}
@@ -275,6 +309,7 @@ dialog{border:0;border-radius:16px;padding:0;background:var(--surface-1);color:v
     <span class="sp"></span>
     <button class="iconbtn txt" id="langBtn">EN</button>
     <button class="iconbtn" id="themeBtn" aria-label="theme">◐</button>
+    <button class="iconbtn" id="catsBtn" aria-label="categories">⚙</button>
   </div>
 </header>
 
@@ -313,6 +348,15 @@ const DEFAULT_CATS = [
   { id: "c7",  key: "fun",         icon: "🎬", slot: 5 },
   { id: "c8",  key: "other",       icon: "📦", slot: 3 },
 ];
+const DEFAULT_SOURCES = [
+  { id: "s1", key: "salary",     icon: "💼" },
+  { id: "s2", key: "business",   icon: "🏪" },
+  { id: "s3", key: "freelance",  icon: "💻" },
+  { id: "s4", key: "rental",     icon: "🏠" },
+  { id: "s5", key: "investment", icon: "📈" },
+  { id: "s6", key: "gift",       icon: "🎁" },
+  { id: "s7", key: "other",      icon: "💵" },
+];
 const NEW_IN_V2 = ["c9", "c10", "c11"];
 
 const T = {
@@ -324,7 +368,27 @@ const T = {
     cat: { food: "খাবার", restaurant: "রেস্টুরেন্ট", grocery: "বাজার", transport: "যাতায়াত",
            electricity: "বিদ্যুৎ বিল", bills: "অন্যান্য বিল", rent: "বাসা ভাড়া", mobile: "মোবাইল / নেট",
            health: "স্বাস্থ্য", fun: "বিনোদন", other: "অন্যান্য" },
-    tabs: { add: "যোগ", list: "তালিকা", report: "রিপোর্ট", cats: "ক্যাটাগরি" },
+    tabs: { add: "যোগ", list: "তালিকা", report: "রিপোর্ট", income: "আয়", invest: "বিনিয়োগ", cats: "ক্যাটাগরি" },
+    invNew: "＋ নতুন বিনিয়োগ", invNewTitle: "নতুন বিনিয়োগ", invEditTitle: "বিনিয়োগ এডিট",
+    invName: "নাম", invNamePh: "যেমন: দোকানে পার্টনারশিপ", invAmount: "কত টাকা", invDate: "কবে বিনিয়োগ করেছেন",
+    invDefaultName: n => `বিনিয়োগ ${N(n)}`, invSaved: "বিনিয়োগ সেভ হয়েছে", invDeleted: "বিনিয়োগ মুছে ফেলা হয়েছে",
+    invDeleteAsk: "এই বিনিয়োগ আর এর সব মাসের লাভের হিসাব মুছে যাবে। মুছবেন?", delete: "মুছে ফেলুন",
+    totalInvested: "মোট বিনিয়োগ", totalProfit: "মোট লাভ", monthProfit: m => `${m} মাসের লাভ`,
+    invested: "বিনিয়োগ", monthlyProfit: "মাসিক লাভ", since: (d, n) => `${d} থেকে · ${N(n)} মাস`,
+    profitAsk: m => `${m} মাসে এখান থেকে কত লাভ পেলেন? ক্ষতি হলে মাইনাস দিন, যেমন -500`,
+    profitSaved: "লাভ সেভ হয়েছে", setZero: "শূন্য করুন", showMore: n => `আরও দেখুন (${N(n)})`, showLess: "কম দেখান",
+    noInvest: "এখনো কোনো বিনিয়োগ যোগ করা হয়নি।", invFuture: "বিনিয়োগ শুরুর মাস এলে এখানে মাসগুলো দেখাবে।",
+    src: { salary: "বেতন", business: "ব্যবসা", freelance: "ফ্রিল্যান্সিং", rental: "বাড়ি ভাড়া",
+           investment: "বিনিয়োগ", gift: "উপহার", other: "অন্যান্য" },
+    incomeAddTitle: m => `আয় যোগ করুন · ${m}`, incomeSource: "আয়ের খাত", newSource: "＋ নতুন খাত",
+    sourcePh: "খাতের নাম, যেমন: টিউশনি", incomeNotePh: "নোট (ইচ্ছা হলে) — যেমন: নভেম্বরের বেতন",
+    addIncome: "আয় যোগ করুন", incomeAdded: "আয় যোগ হয়েছে", incomeEditing: "✎ আয় এডিট করছেন",
+    monthIncome: m => `${m} মাসের আয়`, noIncome: "এই মাসে এখনো কোনো আয় যোগ করা হয়নি।",
+    yearIncome: y => `${y} সালের মোট আয়`, yearAvg: (avg, n) => `মাসে গড় ${avg} · ${n} মাসে আয় এসেছে`,
+    byMonthIncome: y => `মাস অনুযায়ী আয় · ${y}`, tapMonth: "কোনো মাসে চাপ দিলে সেই মাসে যাবে",
+    bySource: y => `কোন খাত থেকে কত · ${y}`, incomeSources: "আয়ের খাত", nIncome: n => `${N(n)} টি আয়`,
+    srcNote: "যে খাতে আয় লেখা আছে সেটি মুছতে চাইলে আগে ওই আয়গুলো মুছতে হবে।",
+    srcAdded: "খাত যোগ হয়েছে", incomeDeleted: "আয় মুছে ফেলা হয়েছে", srcHasIncome: "এই খাতে আয় আছে", srcKeepOne: "অন্তত একটি খাত থাকতে হবে",
     switchLang: "EN",
     thousand: "হা", totalSpent: "মোট খরচ", category: "ক্যাটাগরি",
     today: "আজ", yesterday: "গতকাল", newCat: "নতুন", notePh: "নোট (ইচ্ছা হলে) — যেমন: দুপুরের খাবার",
@@ -333,7 +397,8 @@ const T = {
     recent: "সর্বশেষ যোগ করা", recentSub: n => `শেষ ${N(n)} টি এন্ট্রি`,
     firstEmpty: "প্রথম খরচটা লিখে ফেলুন — উপরে টাকার ঘরে।",
     all: "সব", noExp: "এই সময়ে কোনো খরচ নেই।",
-    last7: "শেষ ৭ দিন", last7Short: "৭ দিন", custom: "📅 কাস্টম", from: "থেকে", to: "পর্যন্ত",
+    thisWeek: "এই সপ্তাহ", byWeek: "সপ্তাহ অনুযায়ী খরচ", weekRule: "সপ্তাহ শনিবার থেকে শুক্রবার",
+    wdShort: ["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"], custom: "📅 কাস্টম", from: "থেকে", to: "পর্যন্ত",
     shareOf: p => `সব খরচের ${p}%`, byMonth: "মাস অনুযায়ী খরচ", tapBar: "বারে চাপ দিলে পরিমাণ দেখাবে",
     deleteQ: "মুছে ফেলবেন?", yes: "হ্যাঁ", no: "না", expDeleted: "খরচ মুছে ফেলা হয়েছে", unknown: "অজানা",
     reportEmpty: "রিপোর্ট দেখাতে আগে কিছু খরচ যোগ করুন।",
@@ -368,7 +433,27 @@ const T = {
     cat: { food: "Food", restaurant: "Restaurant", grocery: "Groceries", transport: "Transport",
            electricity: "Electricity", bills: "Other bills", rent: "Rent", mobile: "Mobile / Net",
            health: "Health", fun: "Fun", other: "Others" },
-    tabs: { add: "Add", list: "List", report: "Report", cats: "Categories" },
+    tabs: { add: "Add", list: "List", report: "Report", income: "Income", invest: "Invest", cats: "Categories" },
+    invNew: "＋ New investment", invNewTitle: "New investment", invEditTitle: "Edit investment",
+    invName: "Name", invNamePh: "e.g. Shop partnership", invAmount: "Amount", invDate: "Date invested",
+    invDefaultName: n => `Investment ${n}`, invSaved: "Investment saved", invDeleted: "Investment deleted",
+    invDeleteAsk: "This investment and all its monthly profits will be deleted. Delete?", delete: "Delete",
+    totalInvested: "Total invested", totalProfit: "Total profit", monthProfit: m => `Profit in ${m}`,
+    invested: "Invested", monthlyProfit: "Monthly profit", since: (d, n) => `Since ${d} · ${n} months`,
+    profitAsk: m => `How much profit did this give in ${m}? For a loss, use minus, e.g. -500`,
+    profitSaved: "Profit saved", setZero: "Set to zero", showMore: n => `Show more (${n})`, showLess: "Show less",
+    noInvest: "No investments added yet.", invFuture: "Months will show here once the investment starts.",
+    src: { salary: "Salary", business: "Business", freelance: "Freelancing", rental: "Rental",
+           investment: "Investment", gift: "Gift", other: "Other" },
+    incomeAddTitle: m => `Add income · ${m}`, incomeSource: "Income source", newSource: "＋ New source",
+    sourcePh: "Source name, e.g. Tutoring", incomeNotePh: "Note (optional) — e.g. November salary",
+    addIncome: "Add income", incomeAdded: "Income added", incomeEditing: "✎ Editing income",
+    monthIncome: m => `Income in ${m}`, noIncome: "No income added for this month yet.",
+    yearIncome: y => `Total income in ${y}`, yearAvg: (avg, n) => `Avg ${avg}/month · income in ${n} months`,
+    byMonthIncome: y => `Income by month · ${y}`, tapMonth: "Tap a month to open it",
+    bySource: y => `Income by source · ${y}`, incomeSources: "Income sources", nIncome: n => `${n} income entries`,
+    srcNote: "To delete a source that has income, delete that income first.",
+    srcAdded: "Source added", incomeDeleted: "Income deleted", srcHasIncome: "This source has income", srcKeepOne: "Keep at least one source",
     switchLang: "বাং",
     thousand: "k", totalSpent: "Total spent", category: "Category",
     today: "Today", yesterday: "Yesterday", newCat: "New", notePh: "Note (optional) — e.g. lunch",
@@ -377,7 +462,8 @@ const T = {
     recent: "Recently added", recentSub: n => `Last ${n} entries`,
     firstEmpty: "Add your first expense — type the amount above.",
     all: "All", noExp: "No expenses in this period.",
-    last7: "Last 7 days", last7Short: "7 days", custom: "📅 Custom", from: "From", to: "To",
+    thisWeek: "This week", byWeek: "Spending by week", weekRule: "Weeks run Saturday to Friday",
+    wdShort: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], custom: "📅 Custom", from: "From", to: "To",
     shareOf: p => `${p}% of all spending`, byMonth: "Spending by month", tapBar: "Tap a bar to see the amount",
     deleteQ: "Delete?", yes: "Yes", no: "No", expDeleted: "Expense deleted", unknown: "Unknown",
     reportEmpty: "Add some expenses to see the report.",
@@ -417,6 +503,8 @@ let listFilter = "";
 const period = { mode: "month", from: "", to: "" };
 const draft = { cat: "c1", date: iso(new Date()) };
 let editingId = null; // id of the expense being edited, or null when adding
+let editingIncomeId = null;
+let incomeSource = "s1";
 const newCat = { icon: "🏷️", slot: 1 };
 let canStore = true;
 
@@ -427,7 +515,8 @@ function iso(d) { return ym(d) + "-" + String(d.getDate()).padStart(2, "0"); }
 function today() { return iso(new Date()); }
 function shiftDay(s, n) { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); }
 function N(x) { const s = String(x); return lang === "bn" ? s.replace(/\d/g, d => BN_DIGITS[d]) : s; }
-function money(n) { return "৳" + N(Math.round(n).toLocaleString("en-US")); }
+function money(n) { return "৳" + N(Math.round(n).toLocaleString(lang === "bn" ? "en-IN" : "en-US")); }
+function signedMoney(n) { return (n < 0 ? "−" : "") + money(Math.abs(n)); }
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g,
     c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -445,15 +534,40 @@ function weekday(s) { return t.wd[new Date(s + "T00:00:00").getDay()]; }
 function finePointer() { return matchMedia("(pointer:fine)").matches; }
 function empty(icon, text) { return `<div class="empty"><span class="ic">${icon}</span>${text}</div>`; }
 
-function last7Days() {
-  const end = today();
-  const out = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = shiftDay(end, -i);
-    out.push({ d, v: sum(S.exps.filter(e => e.date === d)) });
+/* Weeks run Saturday → Friday and never cross into another month.
+   e.g. if a month starts on Monday, its first week is Monday–Friday. */
+function monthStart(s) { return s.slice(0, 7) + "-01"; }
+function monthEnd(s) { return s.slice(0, 7) + "-" + String(daysIn(s.slice(0, 7))).padStart(2, "0"); }
+function weekOf(s) {
+  const day = new Date(s + "T00:00:00").getDay();   // 0 = Sunday … 6 = Saturday
+  const from = shiftDay(s, -((day + 1) % 7));        // back to Saturday
+  const to = shiftDay(s, (5 - day + 7) % 7);         // forward to Friday
+  return { from: from < monthStart(s) ? monthStart(s) : from, to: to > monthEnd(s) ? monthEnd(s) : to };
+}
+// Splits a date range into weeks (also split at month starts)
+function splitWeeks(from, to) {
+  const weeks = [];
+  for (let d = from; d <= to; ) {
+    const end = weekOf(d).to < to ? weekOf(d).to : to;
+    weeks.push({ from: d, to: end });
+    d = shiftDay(end, 1);
   }
+  return weeks;
+}
+function datesBetween(from, to) {
+  const out = [];
+  for (let d = from; d <= to; d = shiftDay(d, 1)) out.push(d);
   return out;
 }
+// "13–19 Dec", "28 Nov – 2 Dec" or "13 Dec"
+function rangeText(from, to) {
+  const [, m1, d1] = from.split("-").map(Number);
+  const [, m2, d2] = to.split("-").map(Number);
+  if (from === to) return `${N(d1)} ${t.mshort[m1 - 1]}`;
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${N(d1)}–${N(d2)} ${t.mshort[m1 - 1]}`;
+  return `${N(d1)} ${t.mshort[m1 - 1]} – ${N(d2)} ${t.mshort[m2 - 1]}`;
+}
+function rangeTotal(from, to) { return sum(S.exps.filter(e => e.date >= from && e.date <= to)); }
 
 /* Small safe calculator: supports + − × ÷ ( ) and Bangla digits */
 function calc(raw) {
@@ -509,6 +623,9 @@ function freshState() {
     v: 2,
     cats: DEFAULT_CATS.map(d => ({ ...d, name: T.bn.cat[d.key] })),
     exps: [],
+    incomes: [],
+    investments: [],
+    incomeSources: DEFAULT_SOURCES.map(d => ({ ...d, name: T.bn.src[d.key] })),
   };
 }
 // Upgrades old data (v1) — adds icons, keys and the new default categories.
@@ -527,7 +644,11 @@ function migrate(data) {
   }
   const order = id => { const i = DEFAULT_CATS.findIndex(d => d.id === id); return i < 0 ? 99 : i; };
   cats.sort((a, b) => order(a.id) - order(b.id));
-  return { v: 2, cats, exps: data.exps };
+  // income lives separately and has nothing to do with expenses
+  const incomeSources = Array.isArray(data.incomeSources) && data.incomeSources.length
+    ? data.incomeSources : DEFAULT_SOURCES.map(d => ({ ...d, name: T.bn.src[d.key] }));
+  return { v: 2, cats, exps: data.exps, incomes: Array.isArray(data.incomes) ? data.incomes : [], incomeSources,
+           investments: Array.isArray(data.investments) ? data.investments : [] };
 }
 function isValid(o) { return o && Array.isArray(o.exps) && Array.isArray(o.cats) && o.cats.length > 0; }
 function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
@@ -554,21 +675,24 @@ function shortMoney(v) {
 }
 
 function weekCard() {
-  const week = last7Days();
-  const monthTotal = sum(monthExps(month));
   const now = today();
-  const cells = week.map(w => {
-    const [, m, d] = w.d.split("-").map(Number);
-    const label = w.d === now ? t.today : `${N(d)} ${t.mshort[m - 1]}`;
+  const week = weekOf(now);
+  const cells = datesBetween(week.from, week.to).map(d => {
+    const v = rangeTotal(d, d);
+    const state = d === now ? " today" : d > now ? " future" : "";
     return `
-      <div class="dcol${w.d === now ? " today" : ""}">
-        <span class="dv${w.v ? "" : " zero"}">${w.v ? shortMoney(w.v) : N(0)}</span>
-        <span class="dd">${label}</span>
+      <div class="dcol${state}">
+        <span class="dw">${t.wdShort[new Date(d + "T00:00:00").getDay()]}</span>
+        <span class="dv${v ? "" : " zero"}">${d > now ? "–" : v ? shortMoney(v) : N(0)}</span>
+        <span class="dd">${N(+d.slice(8))}</span>
       </div>`;
   }).join("");
   return `
   <section class="card">
-    <div class="whead"><h3>${t.totalCap(monthName(month))}</h3><b class="wtotal">${money(monthTotal)}</b></div>
+    <div class="whead"><h3>${t.totalCap(monthName(month))}</h3><b class="wtotal">${money(sum(monthExps(month)))}</b></div>
+    <div class="wsep"></div>
+    <div class="wsub"><span class="wl">${t.thisWeek}<small>${rangeText(week.from, week.to)}</small></span>
+      <span class="wv">${money(rangeTotal(week.from, week.to))}</span></div>
     <div class="days7">${cells}</div>
   </section>`;
 }
@@ -630,7 +754,7 @@ const PERIODS = ["month", "week", "today", "custom"];
 function periodRange() {
   const now = today();
   if (period.mode === "today") return { from: now, to: now };
-  if (period.mode === "week") return { from: shiftDay(now, -6), to: now };
+  if (period.mode === "week") return weekOf(now);
   if (period.mode === "custom") return { from: period.from, to: period.to };
   return { from: `${month}-01`, to: `${month}-${String(daysIn(month)).padStart(2, "0")}` };
 }
@@ -644,8 +768,8 @@ function daysBetween(from, to) {
 }
 function periodLabel() {
   if (period.mode === "today") return t.today;
-  if (period.mode === "week") return t.last7;
-  if (period.mode === "custom") { const r = periodRange(); return `${shortDate(r.from)} – ${shortDate(r.to)}`; }
+  if (period.mode === "week") { const r = periodRange(); return `${t.thisWeek} · ${rangeText(r.from, r.to)}`; }
+  if (period.mode === "custom") { const r = periodRange(); return rangeText(r.from, r.to); }
   return monthName(month) + " " + N(month.slice(0, 4));
 }
 function setPeriod(mode) {
@@ -660,7 +784,7 @@ function setRangeDate(which, value) {
 }
 
 function periodPicker() {
-  const labels = { month: monthName(month), week: t.last7Short, today: t.today, custom: t.custom };
+  const labels = { month: monthName(month), week: t.thisWeek, today: t.today, custom: t.custom };
   const { from, to } = periodRange();
   return `
     <div class="seg">${PERIODS.map(p =>
@@ -759,6 +883,17 @@ function viewReport() {
       money(o.v), Math.max(o.v / perCat[0].v * 100, 1.5), col(o.c.slot), 1,
       ` <span class="pc">${N(Math.round(o.v / total * 100))}%</span>`)).join("")}
   </section>`;
+
+  const weeks = splitWeeks(from, to);
+  if (weeks.length > 1 && weeks.length <= 16) {
+    const thisWeek = weekOf(today());
+    const rows = weeks.map(w => ({ ...w, v: rangeTotal(w.from, w.to), now: w.from === thisWeek.from }));
+    const wMax = Math.max(...rows.map(r => r.v), 1);
+    out += `<section class="card"><h3>${t.byWeek}</h3><p class="sub">${t.weekRule}</p>
+      ${rows.map(r => barLine(`<span>${rangeText(r.from, r.to)}${r.now ? " · " + t.thisWeek : ""}</span>`,
+        money(r.v), Math.max(r.v / wMax * 100, 0.8), "var(--series-1)", r.now ? 1 : .55)).join("")}
+    </section>`;
+  }
 
   if (nDays > 1) {
     out += `<section class="card"><h3>${nDays > 62 ? t.byMonth : t.byDay}</h3><p class="sub">${t.tapBar}</p>
@@ -875,17 +1010,349 @@ function viewCats() {
       </div>`).join("")}
     <p class="note">${t.catNote}</p>
   </section>
+  <section class="card"><h3>${t.incomeSources}</h3><p class="sub">${t.nCats(S.incomeSources.length)}</p>
+    ${S.incomeSources.map(x => `
+      <div class="crow">
+        <span class="ico sm" style="--c:var(--ok)">${x.icon || "💵"}</span>
+        <span class="nm">${esc(sourceName(x))}</span>
+        <span class="u">${t.nIncome(S.incomes.filter(i => i.source === x.id).length)}</span>
+        <button class="x" data-delsrc="${x.id}" aria-label="delete">×</button>
+      </div>`).join("")}
+    <p class="note">${t.srcNote}</p>
+  </section>
   <section class="card"><h3>${t.data}</h3><p class="sub">${t.savedN(S.exps.length)}</p>
     <button class="btn ghost" id="bkOpen">${t.backupBtn}</button>
   </section>`;
 }
 
+/* ================= income ================= */
+function source(id) { return S.incomeSources.find(x => x.id === id) || { id: "", name: t.unknown, icon: "❔" }; }
+function sourceName(x) { return (x.key && t.src[x.key]) || x.name; }
+function incomesOf(m) { return S.incomes.filter(i => i.month === m); }
+
+function incomeBar(label, value, width, opacity = 1, attrs = "") {
+  return `
+    <div class="cbar${attrs ? " mrow" : ""}" ${attrs}><div class="top"><div class="nm">${label}</div>
+      <div class="vl">${value}</div></div>
+      <div class="track"><div class="fill" style="width:${width}%;background:var(--ok);opacity:${opacity}"></div></div></div>`;
+}
+
+function incomeRow(i) {
+  const x = source(i.source);
+  return `
+  <div class="item" data-iedit="${i.id}">
+    <span class="ico" style="--c:var(--ok)">${x.icon || "💵"}</span>
+    <div class="mid"><div class="nm">${esc(sourceName(x))}</div>${i.note ? `<div class="nt">${esc(i.note)}</div>` : ""}</div>
+    <div class="am">${money(i.amount)}</div>
+    <button class="x ed" data-iedit="${i.id}" aria-label="edit">✎</button>
+    <button class="x" data-idel="${i.id}" aria-label="delete">×</button>
+  </div>`;
+}
+
+function viewIncome() {
+  const mn = monthName(month) + " " + N(month.slice(0, 4));
+  const year = month.slice(0, 4);
+  if (!S.incomeSources.some(x => x.id === incomeSource)) incomeSource = S.incomeSources[0].id;
+
+  const chips = S.incomeSources.map(x => `
+    <button type="button" class="chip" data-src="${x.id}" aria-pressed="${x.id === incomeSource}">
+      <span class="e">${x.icon || "💵"}</span>${esc(sourceName(x))}</button>`).join("");
+  const form = `
+  <section class="card incform">
+    ${editingIncomeId
+      ? `<div class="editbar">${t.incomeEditing}<button type="button" class="chip" data-icancel>${t.cancel}</button></div>`
+      : `<h3>${t.incomeAddTitle(mn)}</h3>`}
+    <div class="arow">
+      <span class="tk">৳</span>
+      <input id="incAmt" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done">
+    </div>
+    <div class="sec">${t.incomeSource}</div>
+    <div class="chips">${chips}
+      <button type="button" class="chip" data-newsrc>${t.newSource}</button>
+    </div>
+    <div class="newsrc hid" id="newSrcRow">
+      <input class="t" id="newSrc" placeholder="${t.sourcePh}" autocomplete="off" enterkeyhint="done">
+      <button type="button" class="btn sm" id="addSrc">${t.add}</button>
+    </div>
+    <input class="t" id="incNote" placeholder="${t.incomeNotePh}" autocomplete="off" enterkeyhint="done" style="margin-top:16px">
+    <button class="btn" id="incSave" style="background:var(--ok)">${editingIncomeId ? t.update : t.addIncome}</button>
+  </section>`;
+
+  const list = incomesOf(month).slice().sort((a, b) => b.ts - a.ts);
+  const monthCard = `
+  <section class="card income">
+    <div class="whead"><h3>${t.monthIncome(monthName(month))}</h3><b class="wtotal">${money(sum(list))}</b></div>
+    ${list.length ? list.map(incomeRow).join("") : `<p class="note" style="margin:0">${t.noIncome}</p>`}
+  </section>`;
+
+  // the year is calculated automatically from the monthly entries
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const key = `${year}-${String(i + 1).padStart(2, "0")}`;
+    return { key, label: t.months[i], v: sum(incomesOf(key)) };
+  });
+  const yearTotal = months.reduce((total, m) => total + m.v, 0);
+  const activeMonths = months.filter(m => m.v > 0).length;
+  const mMax = Math.max(...months.map(m => m.v), 1);
+  const yearIncomes = S.incomes.filter(i => i.month.startsWith(year));
+  const perSource = S.incomeSources.map(x => ({ x, v: sum(yearIncomes.filter(i => i.source === x.id)) }))
+    .filter(o => o.v > 0).sort((a, b) => b.v - a.v);
+
+  const yearCards = `
+  <section class="card"><div class="hero"><div class="big" style="color:var(--ok)">${money(yearTotal)}</div>
+    <div class="cap">${t.yearIncome(N(year))}</div>
+    ${activeMonths ? `<div class="cap">${t.yearAvg(money(yearTotal / activeMonths), N(activeMonths))}</div>` : ""}
+  </div></section>
+  <section class="card"><h3>${t.byMonthIncome(N(year))}</h3><p class="sub">${t.tapMonth}</p>
+    ${months.map(m => incomeBar(`<span>${m.label}${m.key === month ? " · " + t.thisMonth : ""}</span>`,
+      money(m.v), Math.max(m.v / mMax * 100, 0.8), m.key === month ? 1 : .5, `data-month="${m.key}"`)).join("")}
+  </section>
+  ${perSource.length ? `<section class="card"><h3>${t.bySource(N(year))}</h3><p class="sub">${t.hiToLo}</p>
+    ${perSource.map(o => incomeBar(
+      `<span class="ico sm" style="--c:var(--ok)">${o.x.icon || "💵"}</span><span>${esc(sourceName(o.x))}</span>`,
+      `${money(o.v)} <span class="pc">${N(Math.round(o.v / yearTotal * 100))}%</span>`,
+      Math.max(o.v / perSource[0].v * 100, 1.5))).join("")}
+  </section>` : ""}`;
+
+  return form + monthCard + yearCards;
+}
+
+function pickSource(id) {
+  incomeSource = id;
+  document.querySelectorAll("[data-src]").forEach(b => b.setAttribute("aria-pressed", b.dataset.src === id));
+}
+
+function toggleNewSource() {
+  $("newSrcRow").classList.toggle("hid");
+  if (!$("newSrcRow").classList.contains("hid")) $("newSrc").focus();
+}
+
+function addSource() {
+  const el = $("newSrc"), name = el.value.trim();
+  if (!name) { toast(t.needName); el.focus(); return; }
+  if (S.incomeSources.some(x => sourceName(x) === name || x.name === name)) { toast(t.dupName); return; }
+  const id = uid();
+  S.incomeSources.push({ id, name, icon: "💵" });
+  incomeSource = id;
+  save();
+  render();
+  toast(t.srcAdded);
+}
+
+function saveIncome() {
+  const a = $("incAmt");
+  const raw = a.value.trim();
+  const amount = calc(raw);
+  if (!raw || amount === 0 || amount < 0) { toast(t.needAmt); a.focus(); return; }
+  if (isNaN(amount)) { toast(t.badCalc); a.focus(); return; }
+
+  const note = $("incNote").value.trim();
+  const existing = editingIncomeId && S.incomes.find(i => i.id === editingIncomeId);
+  if (existing) {
+    Object.assign(existing, { amount, source: incomeSource, note });
+  } else {
+    S.incomes.push({ id: uid(), month, source: incomeSource, amount, note, ts: Date.now() });
+  }
+  editingIncomeId = null;
+  save();
+  render({ reset: true });
+  toast((existing ? t.updated : t.incomeAdded) + " · " + money(amount));
+}
+
+function startIncomeEdit(id) {
+  const inc = S.incomes.find(i => i.id === id);
+  if (!inc) return;
+  editingIncomeId = id;
+  month = inc.month;
+  incomeSource = inc.source;
+  render({ reset: true });
+  $("incAmt").value = String(inc.amount);
+  $("incNote").value = inc.note || "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function askDeleteIncome(btn) {
+  const row = btn.closest(".item");
+  row.removeAttribute("data-iedit");
+  row.classList.add("cf");
+  row.innerHTML = `<div class="mid"><div class="nm">${t.deleteQ}</div></div>
+    <button class="btn sm danger" data-iyes="${btn.dataset.idel}">${t.yes}</button>
+    <button class="btn sm ghost" data-no="1">${t.no}</button>`;
+}
+
+function removeIncome(id) {
+  if (editingIncomeId === id) editingIncomeId = null;
+  S.incomes = S.incomes.filter(i => i.id !== id);
+  save();
+  render();
+  toast(t.incomeDeleted);
+}
+
+function deleteSource(id) {
+  if (S.incomes.some(i => i.source === id)) { toast(t.srcHasIncome); return; }
+  if (S.incomeSources.length <= 1) { toast(t.srcKeepOne); return; }
+  S.incomeSources = S.incomeSources.filter(x => x.id !== id);
+  save();
+  render();
+  toast(t.catDeleted);
+}
+
+/* ================= investments ================= */
+// Each investment: { id, name, amount, date, ts, profits: { "2026-12": 5000, ... } }
+const expandedInv = {};   // investment id → showing all months
+let dlgInvId = null;      // investment open in the dialog
+let dlgProfitMonth = null;
+
+function nextMonth(m) { const [y, mo] = m.split("-").map(Number); return ym(new Date(y, mo, 1)); }
+function monthYear(m) { return monthName(m) + " " + N(m.slice(0, 4)); }
+function invProfit(inv) { return Object.values(inv.profits || {}).reduce((total, v) => total + v, 0); }
+function invName(inv, i) { return inv.name || t.invDefaultName(i + 1); }
+// start month → this month, newest first; months without profit count as 0
+function invMonths(inv) {
+  const out = [];
+  for (let m = inv.date.slice(0, 7); m <= ym(new Date()); m = nextMonth(m)) out.push(m);
+  return out.reverse();
+}
+function signClass(v) { return v > 0 ? "pos" : v < 0 ? "neg" : "zero"; }
+
+function invCard(inv, i) {
+  const months = invMonths(inv);
+  const profit = invProfit(inv);
+  const pct = inv.amount ? Math.round(profit / inv.amount * 1000) / 10 : 0;
+  const shown = expandedInv[inv.id] ? months : months.slice(0, 6);
+  const rows = shown.map(m => {
+    const v = (inv.profits || {})[m] || 0;
+    return `<button type="button" class="prow" data-profit="${inv.id}|${m}">
+      <span>${monthYear(m)}</span><b class="${signClass(v)}">${v ? signedMoney(v) : money(0)}</b><span class="pe">✎</span></button>`;
+  }).join("");
+  const more = months.length > 6
+    ? `<button type="button" class="more" data-invmore="${inv.id}">${expandedInv[inv.id] ? t.showLess : t.showMore(months.length - 6)}</button>` : "";
+  return `
+  <section class="card">
+    <div class="invhead">
+      <span class="ico" style="--c:var(--ok)">📈</span>
+      <div class="mid"><div class="nm">${esc(invName(inv, i))}</div>
+        <div class="nt">${t.since(fmtDate(inv.date) + " " + N(inv.date.slice(0, 4)), months.length)}</div></div>
+      <button class="x ed" data-invedit="${inv.id}" aria-label="edit">✎</button>
+    </div>
+    <div class="invnums">
+      <div><div class="k">${t.invested}</div><div class="v">${money(inv.amount)}</div></div>
+      <div><div class="k">${t.totalProfit}</div><div class="v ${signClass(profit)}">${signedMoney(profit)} <small>${N(pct).replace("-", "−")}%</small></div></div>
+    </div>
+    <div class="sec">${t.monthlyProfit}</div>
+    ${rows || `<p class="note" style="margin:0">${t.invFuture}</p>`}${more}
+  </section>`;
+}
+
+function viewInvest() {
+  const list = S.investments.map((inv, i) => ({ inv, i }))
+    .sort((a, b) => b.inv.date.localeCompare(a.inv.date) || b.inv.ts - a.inv.ts);
+  const addBtn = `<button class="btn" id="invNew" style="background:var(--ok)">${t.invNew}</button>`;
+  if (!list.length) return empty("📈", t.noInvest) + addBtn;
+
+  const invested = S.investments.reduce((total, inv) => total + inv.amount, 0);
+  const profit = S.investments.reduce((total, inv) => total + invProfit(inv), 0);
+  const thisMonth = S.investments.reduce((total, inv) => total + ((inv.profits || {})[month] || 0), 0);
+  const pct = invested ? Math.round(profit / invested * 1000) / 10 : 0;
+  return `
+  <div class="stats">
+    <div class="stat"><div class="k">${t.totalInvested}</div><div class="v">${money(invested)}</div></div>
+    <div class="stat"><div class="k">${t.totalProfit}</div><div class="v ${signClass(profit)}">${signedMoney(profit)} <small>${N(pct).replace("-", "−")}%</small></div></div>
+  </div>
+  <section class="card"><div class="whead" style="margin:0"><h3>${t.monthProfit(monthName(month))}</h3>
+    <b class="wtotal ${signClass(thisMonth)}">${signedMoney(thisMonth)}</b></div></section>
+  ${addBtn}
+  ${list.map(({ inv, i }) => invCard(inv, i)).join("")}`;
+}
+
+function openInvestDialog(id) {
+  const inv = id && S.investments.find(x => x.id === id);
+  dlgInvId = inv ? inv.id : null;
+  openDlg(`
+    <h3>${inv ? t.invEditTitle : t.invNewTitle}</h3>
+    <label class="fl">${t.invName}</label>
+    <input class="t" id="invName" placeholder="${t.invNamePh}" value="${inv ? esc(inv.name) : ""}" autocomplete="off">
+    <label class="fl">${t.invAmount}</label>
+    <input class="t" id="invAmt" inputmode="decimal" placeholder="0" value="${inv ? inv.amount : ""}" autocomplete="off">
+    <label class="fl">${t.invDate}</label>
+    <input class="t" type="date" id="invDate" value="${inv ? inv.date : today()}">
+    <button class="btn" id="invSave" style="background:var(--ok)">${t.save}</button>
+    <div class="row2">
+      ${inv ? `<div><button class="btn sm ghost w" id="invDel" style="color:var(--danger)">${t.delete}</button></div>` : ""}
+      <div><button class="btn sm ghost w" data-close>${t.close}</button></div>
+    </div>`);
+}
+
+function saveInvest() {
+  const amount = calc($("invAmt").value.trim());
+  if (isNaN(amount) || amount <= 0) { toast(t.needAmt); $("invAmt").focus(); return; }
+  const fields = { name: $("invName").value.trim(), amount, date: $("invDate").value || today() };
+  const inv = dlgInvId && S.investments.find(x => x.id === dlgInvId);
+  if (inv) Object.assign(inv, fields);
+  else S.investments.push({ id: uid(), ...fields, ts: Date.now(), profits: {} });
+  save();
+  $("dlg").close();
+  render();
+  toast(t.invSaved);
+}
+
+function askDeleteInvest() {
+  $("dlgBody").innerHTML = `
+    <h3>${t.delete}?</h3><p class="note" style="margin-top:0">${t.invDeleteAsk}</p>
+    <div class="row2">
+      <div><button class="btn sm danger w" id="invDelYes">${t.delete}</button></div>
+      <div><button class="btn sm ghost w" data-close>${t.close}</button></div>
+    </div>`;
+}
+
+function deleteInvest() {
+  S.investments = S.investments.filter(x => x.id !== dlgInvId);
+  save();
+  $("dlg").close();
+  render();
+  toast(t.invDeleted);
+}
+
+function openProfitDialog(key) {
+  const [id, m] = key.split("|");
+  const i = S.investments.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const current = (S.investments[i].profits || {})[m];
+  dlgInvId = id;
+  dlgProfitMonth = m;
+  openDlg(`
+    <h3>${esc(invName(S.investments[i], i))} · ${monthYear(m)}</h3>
+    <p class="note" style="margin-top:0">${t.profitAsk(monthYear(m))}</p>
+    <input class="t" id="profitAmt" inputmode="decimal" placeholder="0" value="${current || ""}" autocomplete="off"
+      style="font-size:24px;font-weight:700">
+    <button class="btn" id="profitSave" style="background:var(--ok)">${t.save}</button>
+    <div class="row2">
+      ${current ? `<div><button class="btn sm ghost w" id="profitClear">${t.setZero}</button></div>` : ""}
+      <div><button class="btn sm ghost w" data-close>${t.close}</button></div>
+    </div>`);
+}
+
+function saveProfit(clear) {
+  const inv = S.investments.find(x => x.id === dlgInvId);
+  if (!inv) return;
+  const raw = clear ? "" : $("profitAmt").value.trim();
+  const value = raw ? calc(raw) : 0;
+  if (isNaN(value)) { toast(t.badCalc); return; }
+  inv.profits = inv.profits || {};
+  if (value) inv.profits[dlgProfitMonth] = value;
+  else delete inv.profits[dlgProfitMonth];   // no entry = 0
+  save();
+  $("dlg").close();
+  render();
+  toast(t.profitSaved);
+}
+
 /* ================= render ================= */
-const TABS = [["add", "＋"], ["list", "☰"], ["report", "▥"], ["cats", "⚙"]];
+const TABS = [["add", "＋"], ["list", "☰"], ["report", "▥"], ["income", "৳"], ["invest", "↗"]];
 
 function render(opts = {}) {
-  // keep what the user was typing when the add screen re-renders
-  const keep = !opts.reset && $("amt") ? { a: $("amt").value, n: $("nt").value } : null;
+  // keep what the user was typing when a form re-renders
+  const typed = {};
+  if (!opts.reset) ["amt", "nt", "incAmt", "incNote"].forEach(id => { if ($(id)) typed[id] = $(id).value; });
 
   document.documentElement.lang = lang;
   document.title = t.appName;
@@ -893,7 +1360,8 @@ function render(opts = {}) {
   $("langBtn").textContent = t.switchLang;
   $("navInner").innerHTML = TABS.map(([key, icon]) =>
     `<button data-tab="${key}" ${key === tab ? 'aria-current="page"' : ""}><b>${icon}</b>${t.tabs[key]}</button>`).join("");
-  $("view").innerHTML = { add: viewAdd, list: viewList, report: viewReport, cats: viewCats }[tab]();
+  $("view").innerHTML = { add: viewAdd, list: viewList, report: viewReport, income: viewIncome, invest: viewInvest, cats: viewCats }[tab]();
+  Object.keys(typed).forEach(id => { if ($(id)) $(id).value = typed[id]; });
   $("syncbar").textContent = canStore ? t.storeOk : t.storeBad;
 
   const adding = tab === "add";
@@ -902,7 +1370,6 @@ function render(opts = {}) {
   $("saveTxt").textContent = editingId ? t.update : t.save;
 
   if (adding) {
-    if (keep) { $("amt").value = keep.a; $("nt").value = keep.n; }
     refreshDate();
     updatePreview();
     if (finePointer()) $("amt").focus({ preventScroll: true });
@@ -913,6 +1380,7 @@ function render(opts = {}) {
 
 function go(next) {
   if (next !== "add") editingId = null;
+  if (next !== "income") editingIncomeId = null;
   tab = next;
   listFilter = "";
   render();
@@ -1140,7 +1608,8 @@ const view = $("view");
 
 view.addEventListener("click", e => {
   if (e.target.type === "date") { try { e.target.showPicker(); } catch (_) {} return; }
-  const el = e.target.closest("button,[data-edit]");
+  const el = e.target.closest("button,[data-edit],[data-iedit],[data-month]");
+  if (el && el.id === "invNew") { openInvestDialog(); return; }
   if (!el) return;
   const d = el.dataset;
   if (d.cat) pickCat(d.cat);
@@ -1150,6 +1619,19 @@ view.addEventListener("click", e => {
   else if ("filter" in d) { listFilter = d.filter; render(); }
   else if (d.period) setPeriod(d.period);
   else if (d.del) askDelete(el);
+  else if (d.src) pickSource(d.src);
+  else if ("newsrc" in d) toggleNewSource();
+  else if (d.idel) askDeleteIncome(el);
+  else if (d.iedit) startIncomeEdit(d.iedit);
+  else if ("icancel" in d) { editingIncomeId = null; render({ reset: true }); }
+  else if (d.iyes) removeIncome(d.iyes);
+  else if (d.month) { month = d.month; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  else if (d.delsrc) deleteSource(d.delsrc);
+  else if (d.profit) openProfitDialog(d.profit);
+  else if (d.invedit) openInvestDialog(d.invedit);
+  else if (d.invmore) { expandedInv[d.invmore] = !expandedInv[d.invmore]; render(); }
+  else if (el.id === "addSrc") addSource();
+  else if (el.id === "incSave") saveIncome();
   else if (d.edit) startEdit(d.edit);
   else if ("cancel" in d) cancelEdit();
   else if (d.yes) removeExpense(d.yes);
@@ -1172,6 +1654,8 @@ view.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   if (e.target.id === "amt" || e.target.id === "nt") { e.preventDefault(); addExpense(); }
   if (e.target.id === "newCat") { e.preventDefault(); addCategory(); }
+  if (e.target.id === "incAmt" || e.target.id === "incNote") { e.preventDefault(); saveIncome(); }
+  if (e.target.id === "newSrc") { e.preventDefault(); addSource(); }
 });
 
 $("saveBtn").addEventListener("mousedown", e => e.preventDefault());
@@ -1198,6 +1682,8 @@ $("langBtn").onclick = () => {
   render();
 };
 
+$("catsBtn").onclick = () => go("cats");
+
 $("themeBtn").onclick = () => {
   const root = document.documentElement;
   const isDark = root.getAttribute("data-theme") === "dark" ||
@@ -1215,9 +1701,16 @@ dlg.addEventListener("click", e => {
   if ("close" in b.dataset) { dlg.close(); return; }
   const actions = {
     bkCopy: copyBackup, bkDl: downloadBackup,
+    invSave: saveInvest, invDel: askDeleteInvest, invDelYes: deleteInvest,
+    profitSave: () => saveProfit(false), profitClear: () => saveProfit(true),
     bkRestore: () => applyBackup($("bkText").value), bkUp: () => $("bkFile").click(),
   };
   if (actions[b.id]) actions[b.id]();
+});
+dlg.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (["invName", "invAmt"].includes(e.target.id)) { e.preventDefault(); saveInvest(); }
+  if (e.target.id === "profitAmt") { e.preventDefault(); saveProfit(false); }
 });
 dlg.addEventListener("change", e => {
   if (e.target.id !== "bkFile") return;
